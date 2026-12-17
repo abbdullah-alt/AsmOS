@@ -89,6 +89,12 @@ util_piano:
     je .oct_up
     cmp al, '1'
     je .play_demo
+    cmp al, '2'
+    je .play_twinkle
+    cmp al, '3'
+    je .play_jingle
+    cmp al, '4'
+    je .play_panther
 
     ; Look up key in pno_keys table (13 notes C..C+1)
     mov si, pno_keys
@@ -149,16 +155,35 @@ util_piano:
     jmp .draw_ui
 
 .play_demo:
-    ; Short classic 8-bit arpeggio melody
     mov si, pno_demo_song
-.demo_l:
+    jmp .play_song
+
+.play_twinkle:
+    mov si, pno_twinkle_song
+    jmp .play_song
+
+.play_jingle:
+    mov si, pno_jingle_song
+    jmp .play_song
+
+.play_panther:
+    mov si, pno_panther_song
+
+.play_song:
     mov bx, [si]
     test bx, bx
     jz .loop
     mov cx, [si + 2]
     call snd_beep
+    ; Brief 1-tick rest so repeated notes (e.g. C-C, G-G) sound crisp
+    mov cx, 1
+    call tmr_delay_ticks
+    ; Allow ESC to cancel auto-play mid-song
+    call kbd_poll_key
+    cmp ah, KEY_ESC
+    je .loop
     add si, 4
-    jmp .demo_l
+    jmp .play_song
 
 .exit:
     call snd_stop
@@ -178,7 +203,7 @@ pno_oct_lbl:  db 'Current Octave  : ', 0
 pno_freq_lbl: db 'Freq: ', 0
 pno_hz:       db ' Hz   ', 0
 pno_ctrl1:    db '[A-K] White Keys | [W,E,T,Y,U] Sharps | [Z/X] Octave', 0
-pno_ctrl2:    db '[1] Play 8-bit Demo Melody            | [ESC] Exit', 0
+pno_ctrl2:    db '[1]Demo [2]Twinkle [3]Jingle [4]Panther [ESC]Exit', 0
 
 pno_keys:     db 'awsedftgyhujk', 0
 pno_freqs:    dw 262, 277, 294, 311, 330, 349, 370, 392, 415, 440, 466, 494, 523
@@ -188,3 +213,70 @@ pno_demo_song:
     dw 784, 2, 659, 2, 523, 4
     dw 587, 2, 698, 2, 880, 2, 1175, 4
     dw 1047, 6, 0, 0
+
+; Twinkle Twinkle Little Star (C4=262, D4=294, E4=330, F4=349, G4=392, A4=440)
+pno_twinkle_song:
+    ; Twinkle, twinkle, little star
+    dw 262, 4, 262, 4, 392, 4, 392, 4, 440, 4, 440, 4, 392, 8
+    ; How I wonder what you are
+    dw 349, 4, 349, 4, 330, 4, 330, 4, 294, 4, 294, 4, 262, 8
+    ; Up above the world so high
+    dw 392, 4, 392, 4, 349, 4, 349, 4, 330, 4, 330, 4, 294, 8
+    ; Like a diamond in the sky
+    dw 392, 4, 392, 4, 349, 4, 349, 4, 330, 4, 330, 4, 294, 8
+    ; Twinkle, twinkle, little star
+    dw 262, 4, 262, 4, 392, 4, 392, 4, 440, 4, 440, 4, 392, 8
+    ; How I wonder what you are
+    dw 349, 4, 349, 4, 330, 4, 330, 4, 294, 4, 294, 4, 262, 8
+    dw 0, 0
+
+; Jingle Bells (C4=262, D4=294, E4=330, F4=349, G4=392)
+pno_jingle_song:
+    ; Jingle bells, jingle bells
+    dw 330, 3, 330, 3, 330, 6
+    dw 330, 3, 330, 3, 330, 6
+    ; Jingle all the way
+    dw 330, 3, 392, 3, 262, 4, 294, 2, 330, 8
+    ; Oh what fun it is to ride
+    dw 349, 3, 349, 3, 349, 4, 349, 2
+    dw 349, 3, 330, 3, 330, 3, 330, 2, 330, 2
+    ; In a one-horse open sleigh
+    dw 330, 3, 294, 3, 294, 3, 330, 3, 294, 6, 392, 6
+    ; Jingle bells, jingle bells
+    dw 330, 3, 330, 3, 330, 6
+    dw 330, 3, 330, 3, 330, 6
+    ; Jingle all the way
+    dw 330, 3, 392, 3, 262, 4, 294, 2, 330, 8
+    ; Oh what fun it is to ride
+    dw 349, 3, 349, 3, 349, 4, 349, 2
+    dw 349, 3, 330, 3, 330, 3, 330, 2, 330, 2
+    ; In a one-horse open sleigh!
+    dw 392, 3, 392, 3, 349, 3, 294, 3, 262, 8
+    dw 0, 0
+
+; The Pink Panther Theme in E minor (1 = silent rest for CX ticks)
+; D4=294, D#4=311, E4=330, F#4=370, G4=392, A4=440, Bb4=466, B4=494, C5=523, D5=587, D#5=622, E5=659
+pno_panther_song:
+    ; "da-DUM" ... "da-DUM" ...
+    dw 311, 2, 330, 5, 1, 4
+    dw 370, 2, 392, 5, 1, 4
+    ; "da-dum, da-dum, da-dum, da-dum, da-DUMMM"
+    dw 311, 2, 330, 3, 1, 1
+    dw 370, 2, 392, 3, 1, 1
+    dw 523, 2, 494, 3, 1, 1
+    dw 330, 2, 392, 3, 1, 1
+    dw 494, 2, 466, 8, 1, 1
+    ; Blues turnaround: A - G - E - D - E
+    dw 440, 2, 392, 2, 330, 2, 294, 2, 330, 7, 1, 5
+    ; Second pass: "da-DUM" ... "da-DUM" ...
+    dw 311, 2, 330, 5, 1, 4
+    dw 370, 2, 392, 5, 1, 4
+    ; High climb to E5 -> D#5!
+    dw 311, 2, 330, 3, 1, 1
+    dw 370, 2, 392, 3, 1, 1
+    dw 523, 2, 494, 3, 1, 1
+    dw 392, 2, 494, 3, 1, 1
+    dw 659, 2, 622, 10, 1, 4
+    ; Final blues riff: Bb - A - G - E - D - E
+    dw 466, 2, 440, 2, 392, 2, 330, 2, 294, 2, 330, 9
+    dw 0, 0
