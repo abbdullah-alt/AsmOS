@@ -2,6 +2,8 @@
 
 **AsmOS** is a real, bootable 16-bit Real-Mode x86 operating system written **100% in NASM x86 Assembly** — no C, no DOS, no external libraries. It boots directly from BIOS on QEMU, VirtualBox, or Bochs, provides a custom `INT 80h` syscall API, dynamically loads binary programs from floppy disk sectors into a dedicated 64 KB app segment, and ships with a **Hybrid TUI + CLI Shell**, 4 built-in system utilities, and 4 loadable games & graphical apps.
 
+![AsmOS VGA Mode 13h Desktop Launcher running in QEMU](docs/screenshots/asmos-tui.png)
+
 ---
 
 ## Features
