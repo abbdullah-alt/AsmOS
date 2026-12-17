@@ -96,6 +96,7 @@ spl_ok:  db '[OK] INT 80h | PIT | VGA | Disk Ready', 0
 
 ; Include kernel subsystems
 %include "kernel/drivers/video_text.asm"
+%include "kernel/drivers/video_gfx.asm"
 %include "kernel/drivers/keyboard.asm"
 %include "kernel/drivers/pit_sound.asm"
 %include "kernel/drivers/disk.asm"
